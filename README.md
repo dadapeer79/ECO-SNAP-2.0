@@ -3,28 +3,40 @@
 **Tagline:** Snap. Sort. Sustain.  
 **Repository:** https://github.com/dadapeer79/ECO-SNAP-2.0
 
-EcoSnap is an AI-powered smart waste management and recycling assistant that helps people identify waste materials, segregate them into the right bins, locate nearby recycling centers, and track their environmental impact—even without an internet connection.
+EcoSnap is an AI-powered smart waste management and recycling coordination platform designed to make waste segregation, collection, and recycling more efficient.
 
 ---
 
-## The Real Idea
+## The Real Idea & Vision
 
-Most recyclable waste ends up in landfills because people aren't sure **which bin** an item belongs in (e.g., contaminated plastics, composite packaging, e-waste vs. general waste). One wrong item can contaminate an entire recycling batch.
+Most recyclable waste ends up in landfills because people aren't sure **which bin** an item belongs in, and even one wrong item can contaminate an entire recycling batch.
 
-**EcoSnap solves this at the moment of disposal:**
-- **Instant clarity:** Point your camera at any item and get immediate, on-device classification and disposal instructions.
-- **Offline-first by design:** Works in basements, streets, and areas with poor connectivity—no cloud round-trip required for scanning.
-- **Habit-forming sustainability:** Turns everyday recycling into measurable impact with eco-points, weekly challenges, and achievements.
+EcoSnap goes beyond simple camera-based waste identification—it is a **complete, 3-sided waste collection and recycling coordination ecosystem**:
+- **Citizen App:** Waste identification, manual correction, ticket raising, collection requests, tracking, and EcoPoints rewards.
+- **Admin Platform:** Ticket management, geospatial heatmaps, waste analytics, and collection coordination.
+- **Collector & Scrap Merchant Network:** Collection assignments, scrap recovery, material matching, and incentives for collecting recyclable materials.
+
+**Vision:** Transform waste management from an individual disposal activity into a connected ecosystem where citizens, AI, collection networks, and recycling partners work together toward a cleaner, sustainable environment.
 
 ---
 
-## How It Works
+## How EcoSnap Works
 
-1. **Snap:** Open the camera in the mobile app and capture or scan a waste item.
-2. **Classify (On-Device AI):** The image is processed locally using TensorFlow Lite (`mobilenet_v1_1.0_224_quant.tflite` via `react-native-fast-tflite`) for fast, private inference.
-3. **Segregate & Learn:** The app maps the detected item to its waste category (Recyclable, Organic, Hazardous/E-Waste, General) and provides step-by-step preparation & disposal guidance.
-4. **Locate & Act:** Use the interactive map to find nearby recycling centers or schedule/request waste pickups.
-5. **Track Impact:** Every logged item updates your local sustainability dashboard (eco-points, goals, streaks, and achievements).
+**Complete Cycle:** `Detect waste → Raise a collection ticket → Verify the waste → Locate & coordinate collection → Connect with scrap merchants/recyclers → Reward users`
+
+1. **AI Waste Detection:** The user scans waste using the mobile camera. On-device TensorFlow Lite (`mobilenet_v1_1.0_224_quant.tflite`) identifies the material and suggests its category (plastic, paper, metal, glass, wet waste, e-waste, or hazardous waste).
+2. **Raise a Collection Ticket:** The user confirms or manually corrects the AI-detected category, enters approximate quantity, provides contact details, and selects the pickup location.
+3. **Admin Dashboard & Heatmap:** Admins view incoming tickets, waste types, quantities, and pickup locations. A location-based heatmap highlights high-demand areas to optimize collection routes.
+4. **Collector & Scrap Merchant Coordination:** Verified collectors or recycling partners receive suitable requests, collect the material, update status, and route recyclables to appropriate scrap merchants or recycling facilities.
+5. **Rewards & Engagement:** Users earn **EcoPoints** for verified contributions, unlocking milestones, challenges, and collection achievements.
+
+### Quantity-Based Smart Automation
+Sending a collector for very small quantities (e.g., 250 g of metal) is often uneconomical. EcoSnap supports **smart collection thresholds** configurable by waste type and location:
+- **Below threshold (e.g., 250 g / 1 kg):** *"You've collected 250 g of recyclable material. Keep contributing! We'll notify you when your collection reaches the pickup threshold."*
+- **Threshold reached (1 kg):** *"Great work! Your collection is ready for pickup. You may also be eligible for additional EcoPoints."*
+
+### AI Feedback Loop
+When a user corrects an AI prediction (e.g., AI predicts `Plastic`, user corrects to `Metal`), the original prediction and user correction are saved separately, validated through an admin/trusted verification step, and then added to future training datasets for model retraining and evaluation.
 
 ---
 
@@ -36,10 +48,10 @@ Most recyclable waste ends up in landfills because people aren't sure **which bi
 - **Backend Rules & Functions ([`EcoSnap/backend/`](./EcoSnap/backend/)):** Firebase Cloud Functions, [`firestore.rules`](./EcoSnap/backend/firestore-rules/firestore.rules), [`storage.rules`](./EcoSnap/backend/storage-rules/storage.rules), and Firestore indexes.
 - **Environment Template & Docs:** [`.env.example`](./EcoSnap/mobile-app/.env.example) and phase/milestone walkthroughs ([`PHASE_1_COMPLETION_CHECKLIST.md`](./EcoSnap/PHASE_1_COMPLETION_CHECKLIST.md)).
 
-### What's Not Done Yet
-- **Move `.env` & Install Dependencies:** `.env` is currently at the outer root instead of `EcoSnap/mobile-app/.env`, and `node_modules` is not installed yet in `EcoSnap/mobile-app` or `EcoSnap/backend`.
-- **Local Verification:** `npm run ts:check` and `npm test` have not been run yet in this environment.
-- **Physical Device & Production EAS Validation:** End-to-end testing on a physical Android/iOS device and final production EAS build validation are still pending.
+### What's Not Done Yet (Roadmap & Priorities)
+- **Local Environment Setup:** Move `.env` into `EcoSnap/mobile-app/.env`, install `node_modules`, and run `npm run ts:check` + `npm test`.
+- **Full Coordination Cycle:** End-to-end admin dashboard with geospatial heatmaps, collector assignment & status updates, quantity-based automation, and scrap merchant matching.
+- **Physical Device & Production EAS Validation:** End-to-end testing on a physical Android/iOS device and final production EAS build validation.
 
 ---
 
@@ -60,11 +72,9 @@ Most recyclable waste ends up in landfills because people aren't sure **which bi
 
 - **Offline-First Local Storage:** Detection history, sustainability stats, goals, and achievements are stored locally on the device using `AsyncStorage` and `expo-file-system`. Data does not leave the device automatically; users can manually export/back up JSON via the native share sheet or clear all data from Settings.
 - **Firebase Security Rules:** Backend data access is governed by strict rules in [`EcoSnap/backend/firestore-rules/firestore.rules`](./EcoSnap/backend/firestore-rules/firestore.rules) and [`EcoSnap/backend/storage-rules/storage.rules`](./EcoSnap/backend/storage-rules/storage.rules).
+- **Data Minimization & Consent:** Collect only necessary contact and pickup location details, obtain user consent, and restrict access to authorized collectors and admins.
 - **Environment Variable Isolation:** API keys and Firebase configuration are kept out of source control using `.env` (see [`EcoSnap/mobile-app/.env.example`](./EcoSnap/mobile-app/.env.example)). `.gitignore` blocks `.env` from being committed.
-- **Minimal Permissions:**
-  - **Camera:** Used only for waste scanning.
-  - **Location:** Used to calculate distances to nearby recycling centers (falls back to manual/offline mode if denied).
-  - **Notifications:** Optional eco-reminders.
+- **Minimal Permissions:** Camera (waste scanning), Location (nearby recycling centers; falls back to manual/offline mode if denied), Notifications (optional eco-reminders).
 
 ---
 
@@ -108,6 +118,28 @@ npm run ts:check
 # Run Jest test suite
 npm test
 ```
+
+---
+
+## Submission & Verification Checklist
+
+### Submission Fields
+| Field | Status | Notes |
+| :--- | :--- | :--- |
+| **Project Title** | Ready | ECO-SNAP-2.0 (EcoSnap & Segregate) |
+| **Idea Description** | Ready | See [The Real Idea & Vision](#the-real-idea--vision) |
+| **GitHub Repository** | Filled | https://github.com/dadapeer79/ECO-SNAP-2.0 |
+| **LinkedIn Post** | Filled | Verify link opens the published post directly |
+| **X Post** | Optional | — |
+| **Kaggle Dataset** | Filled | Verify public access in incognito |
+| **Hugging Face Dataset** | Filled | Verify public access in incognito |
+| **Additional URL** | Optional | https://adaptionlabs.ai/app (dataset workflow platform) |
+
+### Final Pre-Save Checks
+- **Incognito Access:** Open Kaggle and Hugging Face links in an incognito window to confirm judges can access them.
+- **LinkedIn Post URL:** Confirm the LinkedIn link opens the actual published post, not just your profile.
+- **Hugging Face Model vs. Dataset:** Ensure a trained model repository is published separately if claiming a trained/customized model (the dataset URL alone is a dataset repo).
+- **Accurate Claims:** Do not claim model training or offline deployment as completed unless verified end-to-end.
 
 ---
 
